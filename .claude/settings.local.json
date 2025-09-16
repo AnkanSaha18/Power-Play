@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(python:*)",
+      "Bash(chmod:*)",
+      "Bash(pip3 install:*)",
+      "Bash(brew install:*)",
+      "Bash(curl:*)",
+      "WebFetch(domain:localhost)",
+      "Bash(pip install:*)",
+      "Bash(wc:*)",
+      "Bash(tail:*)",
+      "Bash(node:*)",
+      "Bash(head:*)",
+      "Bash(lsof:*)",
+      "Bash(open http://localhost:5004)",
+      "Bash(open http://localhost:5004/chart_test.html)",
+      "WebSearch",
+      "Bash(ls:*)",
+      "Bash(open http://localhost:8000/simple_chart_test.html)",
+      "Bash(open http://localhost:5006)",
+      "Bash(open http://localhost:5007)",
+      "Bash(open:*)",
+      "Bash(FLASK_DEBUG=1 python3 app.py)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

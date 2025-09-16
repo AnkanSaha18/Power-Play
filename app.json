@@ -1,0 +1,30 @@
+{
+  "name": "PowerPlay",
+  "description": "A Feedback System to Motivate Sustainable Energy Behavior",
+  "repository": "https://github.com/yourusername/energy-feedback-system",
+  "logo": "https://your-logo-url.com/logo.png",
+  "keywords": ["energy", "sustainability", "feedback", "machine-learning", "flask"],
+  "image": "heroku/python",
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment mode",
+      "value": "production"
+    },
+    "SECRET_KEY": {
+      "description": "Secret key for Flask sessions",
+      "generator": "secret"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "free"
+    }
+  },
+  "addons": [],
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}

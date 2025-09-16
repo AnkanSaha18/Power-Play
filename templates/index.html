@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PowerPlay - Sustainable Energy Behavior</title>
+
+    <!-- Stylesheets -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="{{ url_for('static', filename='css/style.css') }}"
+      rel="stylesheet"
+    />
+
+    <!-- Meta tags for responsiveness -->
+    <meta
+      name="description"
+      content="Track and optimize your energy consumption with smart insights"
+    />
+    <meta
+      name="keywords"
+      content="energy, sustainability, consumption tracking, smart home"
+    />
+    <meta name="author" content="PowerPlay" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="{{ url_for('static', filename='images/favicon.ico') }}"
+    />
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <h2>Initializing Energy Monitor</h2>
+        <p>Loading your consumption data...</p>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <i class="fas fa-bolt"></i>
+            <h1>PowerPlay</h1>
+          </div>
+          <nav class="nav-menu" id="nav-menu">
+            <ul>
+              <li>
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+              </li>
+              <li><a href="#analytics" class="nav-link">Analytics</a></li>
+              <li><a href="#insights" class="nav-link">Insights</a></li>
+              <li><a href="#settings" class="nav-link">Settings</a></li>
+            </ul>
+          </nav>
+          <div class="header-actions">
+            <button
+              class="btn-icon"
+              id="notifications-btn"
+              aria-label="Notifications"
+            >
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+            <button
+              class="btn-icon mobile-menu-toggle"
+              id="mobile-menu-toggle"
+              aria-label="Menu"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="container">
+        <!-- Status Bar -->
+        <section id="dashboard" class="status-bar">
+          <div class="status-item">
+            <div class="status-icon">
+              <i class="fas fa-wifi"></i>
+            </div>
+            <div class="status-text">
+              <span class="status-label">Connection</span>
+              <span class="status-value" id="connection-status">Connected</span>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="status-text">
+              <span class="status-label">Last Update</span>
+              <span class="status-value" id="last-update">Just now</span>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="status-text">
+              <span class="status-label">System</span>
+              <span class="status-value">Active</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Current Usage Overview -->
+        <section class="current-usage">
+          <div class="usage-header">
+            <h2>Current Energy Usage</h2>
+            <div class="usage-actions">
+              <button class="btn-secondary" id="download-data-btn">
+                <i class="fas fa-download"></i>
+                Export Data
+              </button>
+            </div>
+          </div>
+
+          <div class="usage-bar-container">
+            <div class="usage-info">
+              <span class="usage-amount" id="current-usage">0 kWh</span>
+              <span class="usage-subtitle">used today</span>
+            </div>
+            <div class="usage-bar" id="usage-bar">
+              <div
+                class="usage-segment ac"
+                style="width: 40%"
+                data-device="AC"
+              ></div>
+              <div
+                class="usage-segment washing"
+                style="width: 18%"
+                data-device="Washing Machine"
+              ></div>
+              <div
+                class="usage-segment cooking"
+                style="width: 40%"
+                data-device="Rice Cooker"
+              ></div>
+              <div
+                class="usage-segment others"
+                style="width: 2%"
+                data-device="Others"
+              ></div>
+            </div>
+          </div>
+
+          <div class="device-breakdown">
+            <div class="device-item" data-device="ac">
+              <div class="device-indicator ac"></div>
+              <span class="device-name">AC 1</span>
+              <span class="device-consumption" id="ac-consumption"
+                >150 kWh</span
+              >
+            </div>
+            <div class="device-item" data-device="washing">
+              <div class="device-indicator washing"></div>
+              <span class="device-name">Washing Machine</span>
+              <span class="device-consumption" id="washing-consumption"
+                >67 kWh</span
+              >
+            </div>
+            <div class="device-item" data-device="cooking">
+              <div class="device-indicator cooking"></div>
+              <span class="device-name">Rice Cooker</span>
+              <span class="device-consumption" id="cooking-consumption"
+                >150 kWh</span
+              >
+            </div>
+            <div class="device-item" data-device="others">
+              <div class="device-indicator others"></div>
+              <span class="device-name">Others</span>
+              <span class="device-consumption" id="others-consumption"
+                >83 kWh</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section id="analytics" class="charts-grid">
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3>Power Consumption Trends</h3>
+              <div class="chart-controls">
+                <select id="time-range" class="form-select">
+                  <option value="24">Last 24 Hours</option>
+                  <option value="168">Last Week</option>
+                  <option value="720">Last Month</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-content">
+              <canvas id="consumption-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3>Highest Power Consuming Devices</h3>
+              <p class="chart-subtitle">This month's consumption</p>
+            </div>
+            <div class="top-consumers">
+              <div class="consumer-item">
+                <div class="consumer-info">
+                  <span class="consumer-rank">1.</span>
+                  <span class="consumer-name">Cooker</span>
+                  <span class="consumer-usage">1266 kWh</span>
+                </div>
+                <button class="btn-limit" data-device="cooker">
+                  Set Limit
+                </button>
+              </div>
+              <div class="consumer-item">
+                <div class="consumer-info">
+                  <span class="consumer-rank">2.</span>
+                  <span class="consumer-name">AC</span>
+                  <span class="consumer-usage">1088 kWh</span>
+                </div>
+                <button class="btn-limit" data-device="ac">Set Limit</button>
+              </div>
+              <div class="consumer-item">
+                <div class="consumer-info">
+                  <span class="consumer-rank">3.</span>
+                  <span class="consumer-name">Others</span>
+                  <span class="consumer-usage">83 kWh</span>
+                </div>
+                <button class="btn-limit" data-device="others">
+                  Set Limit
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Prediction and Historical Charts -->
+        <section class="prediction-section">
+          <div class="prediction-grid">
+            <div class="chart-container">
+              <div class="chart-header">
+                <h3>Cost Breakdown of this Month</h3>
+                <p class="chart-subtitle">Total: 216.0 kWh → ৳1,000 (@4.63/kWh)</p>
+              </div>
+              <div class="chart-content">
+                <canvas id="cost-breakdown-chart"></canvas>
+              </div>
+              <div class="cost-legend">
+                <div class="legend-items">
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #3b82f6"></div>
+                    <span class="legend-label">AC: 35.2% (76.0 kWh → ৳352)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #10b981"></div>
+                    <span class="legend-label">Lights: 18.5% (40.0 kWh → ৳185)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #f59e0b"></div>
+                    <span class="legend-label">Fans: 15.8% (34.1 kWh → ৳158)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #ef4444"></div>
+                    <span class="legend-label">Cooker: 12.4% (26.8 kWh → ৳124)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #8b5cf6"></div>
+                    <span class="legend-label">Refrigerator: 9.3% (20.1 kWh → ৳93)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #06b6d4"></div>
+                    <span class="legend-label"
+                      >Washing Machine: 4.2% (9.1 kWh → ৳42)</span
+                    >
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #84cc16"></div>
+                    <span class="legend-label">TV: 2.8% (6.0 kWh → ৳28)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-color" style="background: #64748b"></div>
+                    <span class="legend-label">Others: 1.8% (3.9 kWh → ৳18)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-header">
+                <h3>Next 7 Days Prediction (kWh)</h3>
+              </div>
+              <div class="chart-content">
+                <canvas id="prediction-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="yearly-comparison">
+            <div class="chart-header">
+              <h3>Usage vs Estimation of This Year (1000kWh - Monthly)</h3>
+            </div>
+            <div class="chart-content">
+              <canvas id="yearly-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Smart Insights Panel -->
+        <section id="insights" class="insights-panel">
+          <div class="insights-header">
+            <h2>Smart Energy Insights</h2>
+            <div class="insights-subtitle">
+              AI-powered recommendations to reduce energy consumption
+            </div>
+          </div>
+
+          <div class="insights-grid">
+            <div class="insight-card">
+              <div class="insight-icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <div class="insight-content">
+                <h4>Usage Analysis</h4>
+                <p id="usage-insight">
+                  You have used 34 kWh more than last week
+                </p>
+              </div>
+            </div>
+
+            <div class="insight-card">
+              <div class="insight-icon">
+                <i class="fas fa-piggy-bank"></i>
+              </div>
+              <div class="insight-content">
+                <h4>Cost Savings</h4>
+                <p id="savings-insight">
+                  You have saved 334 Taka more than last month. Keep this
+                  progress!
+                </p>
+              </div>
+            </div>
+
+            <div class="insight-card">
+              <div class="insight-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+              </div>
+              <div class="insight-content">
+                <h4>Alert</h4>
+                <p id="alert-insight">
+                  Your AC limit has reached the daily limit
+                </p>
+              </div>
+            </div>
+
+            <div class="insight-card">
+              <div class="insight-icon">
+                <i class="fas fa-lightbulb"></i>
+              </div>
+              <div class="insight-content">
+                <h4>Energy Tip</h4>
+                <p id="tip-insight">
+                  Take caution while running the electric burner
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="settings-panel">
+          <div class="settings-header">
+            <h2>System Settings</h2>
+            <div class="settings-subtitle">
+              Configure your energy monitoring preferences
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-bell"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Notifications</h4>
+                <p>Enable energy alerts and daily summaries</p>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifications-toggle" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Update Frequency</h4>
+                <p>How often to refresh energy data</p>
+                <select id="update-frequency" class="form-select">
+                  <option value="5">Every 5 seconds</option>
+                  <option value="10">Every 10 seconds</option>
+                  <option value="30">Every 30 seconds</option>
+                  <option value="60">Every minute</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-palette"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Theme</h4>
+                <p>Choose your preferred color theme</p>
+                <select id="theme-selector" class="form-select">
+                  <option value="dark-blue">Dark Blue (Default)</option>
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-database"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Data Management</h4>
+                <p>Manage your energy consumption data</p>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="export-all-data">
+                    <i class="fas fa-download"></i>
+                    Export All Data
+                  </button>
+                  <button class="btn-danger" id="clear-data">
+                    <i class="fas fa-trash"></i>
+                    Clear Data
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Energy Alerts</h4>
+                <p>Set custom energy consumption warning thresholds</p>
+                <div class="setting-control">
+                  <label for="alert-threshold">Daily Usage Alert (kWh)</label>
+                  <input
+                    type="number"
+                    id="alert-threshold"
+                    class="form-input"
+                    value="25"
+                    min="1"
+                    max="100"
+                    step="0.5"
+                  />
+                  <small>Alert when daily consumption exceeds this limit</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <div class="setting-content">
+                <h4>Data Visualization</h4>
+                <p>Customize charts and display preferences</p>
+                <div class="setting-control">
+                  <label class="toggle-label">
+                    <span>Real-time Chart Animations</span>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="chart-animations" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </label>
+                  <div class="chart-color-selector">
+                    <label for="chart-color-scheme">Chart Color Scheme</label>
+                    <select id="chart-color-scheme" class="form-select">
+                      <option value="blue">Ocean Blue (Default)</option>
+                      <option value="green">Energy Green</option>
+                      <option value="purple">Digital Purple</option>
+                      <option value="orange">Solar Orange</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Set Limit Modal -->
+    <div class="modal" id="limit-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Set Energy Limit</h3>
+          <button class="modal-close" id="close-limit-modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="limit-form">
+            <div class="form-group">
+              <label for="device-name">Device</label>
+              <input type="text" id="device-name" readonly />
+            </div>
+            <div class="form-group">
+              <label for="daily-limit">Daily Limit (kWh)</label>
+              <input
+                type="number"
+                id="daily-limit"
+                min="0"
+                step="0.1"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="monthly-limit">Monthly Limit (kWh)</label>
+              <input
+                type="number"
+                id="monthly-limit"
+                min="0"
+                step="1"
+                required
+              />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" id="cancel-limit">
+                Cancel
+              </button>
+              <button type="submit" class="btn-primary">Set Limit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+      <div class="notification-header">
+        <h3>Notifications</h3>
+        <button class="notification-close" id="close-notifications">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="notifications-list">
+        <div class="notification-item">
+          <div class="notification-icon warning">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="notification-content">
+            <h4>High Usage Alert</h4>
+            <p>AC consumption exceeded daily limit by 15%</p>
+            <span class="notification-time">5 minutes ago</span>
+          </div>
+        </div>
+        <div class="notification-item">
+          <div class="notification-icon success">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="notification-content">
+            <h4>Energy Goal Achieved</h4>
+            <p>You saved 25% energy this week!</p>
+            <span class="notification-time">2 hours ago</span>
+          </div>
+        </div>
+        <div class="notification-item">
+          <div class="notification-icon info">
+            <i class="fas fa-info-circle"></i>
+          </div>
+          <div class="notification-content">
+            <h4>Maintenance Reminder</h4>
+            <p>Schedule AC filter cleaning for optimal efficiency</p>
+            <span class="notification-time">1 day ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script>
+      console.log("✅ Using Canvas-based charts (no Chart.js dependency)");
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+I am working a web project name “A Feedback System to Motivate Sustainable Energy Behavior“ which have following requirements: 
+1. need to run machine learning model at the backend 
+2. Using ML model prediction need to show different dynamic graph / chart in the website. realtime visualization. 
+3. UI must maintain 10 jakob's usability heuristic. 
+4. Smooth Deployment using GitHub
+5. Responsive website able to use in every devices.
+6. for you kind information this project is inspired form the samsung's digital wellbeing app for electricity usage.
+7. Should be able to connect with real time data, but for this project (temporarily) not data will be colledted from csv file. But but internally need to have the facility to connect with real time data like a framework for further use.
+8. I need a that coding that is highly readable and easily customizable if need, no need to be scalable, cause it’s nothing but a research project and building framework type. But most importantly it need to be professional looking.
+9. I have my own model in avg_ensemble_model.pkl file, which I need to set up in program.
+10. The abstract looking of the project is just given abstract_dashboard.png file for your idea.
+11. Use a dark-blue type colour family for the whole system, you may use contrast color for better visualization.]
+12. Able to collect and store user data, in csv format so that it can be used to train model yearly automatically, but manually user should able to download his data if necessary.
+13. Attach a README.md file also.
+14. Our research notebook is energy-consumption-time-series-forecasting.ipynb is given for you better understanding.
+15. We are going to use this model avg_ensemble_model.pkl that is downloaded. Used it as needed.

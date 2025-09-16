@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Chart Integration Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 2rem;
+            margin: 0;
+        }
+        
+        .chart-container {
+            background: rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .chart-content {
+            height: 300px;
+            position: relative;
+        }
+        
+        #cost-breakdown-chart {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chart-container">
+        <h2>Device Cost Breakdown</h2>
+        <div class="chart-content">
+            <canvas id="cost-breakdown-chart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Minimal donut chart implementation
+        function drawCostBreakdownChart() {
+            console.log("🎯 Starting chart drawing...");
+            
+            const canvas = document.getElementById("cost-breakdown-chart");
+            if (!canvas) {
+                console.error("❌ Canvas not found!");
+                return;
+            }
+            
+            console.log("✅ Canvas found");
+            
+            const ctx = canvas.getContext("2d");
+            const rect = canvas.getBoundingClientRect();
+            
+            // Set canvas size
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const outerRadius = Math.min(centerX, centerY) - 20;
+            const innerRadius = outerRadius * 0.6;
+            
+            // Data
+            const data = [
+                { name: "AC", percentage: 35.2, color: "#3b82f6" },
+                { name: "Lights", percentage: 18.5, color: "#10b981" },
+                { name: "Fans", percentage: 15.8, color: "#f59e0b" },
+                { name: "Cooker", percentage: 12.4, color: "#ef4444" },
+                { name: "Refrigerator", percentage: 9.3, color: "#8b5cf6" },
+                { name: "Others", percentage: 8.8, color: "#64748b" }
+            ];
+            
+            // Clear canvas
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw donut
+            let currentAngle = -Math.PI / 2;
+            
+            data.forEach(device => {
+                const sliceAngle = (device.percentage / 100) * 2 * Math.PI;
+                
+                // Draw slice
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, outerRadius, currentAngle, currentAngle + sliceAngle);
+                ctx.arc(centerX, centerY, innerRadius, currentAngle + sliceAngle, currentAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = device.color;
+                ctx.fill();
+                
+                currentAngle += sliceAngle;
+            });
+            
+            // Draw center
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, innerRadius, 0, 2 * Math.PI);
+            ctx.fillStyle = "#334155";
+            ctx.fill();
+            
+            // Center text
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "bold 20px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("৳1,000", centerX, centerY);
+            
+            console.log("✅ Chart drawn successfully!");
+        }
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', drawCostBreakdownChart);
+        window.addEventListener('resize', drawCostBreakdownChart);
+    </script>
+</body>
+</html>
