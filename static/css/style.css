@@ -465,7 +465,8 @@ body {
 
 #consumption-chart,
 #yearly-chart,
-#cost-breakdown-chart {
+#cost-breakdown-chart,
+#prediction-chart {
     width: 100%;
     height: 100%;
     display: block;

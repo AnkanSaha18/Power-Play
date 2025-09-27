@@ -1486,8 +1486,27 @@ if (window.PowerPlayApp) {
     }
 
     initializePredictionChart() {
-      // Prediction chart is handled by canvas-based system, skip Chart.js initialization
-      console.log("📊 Prediction chart: Using canvas-based implementation");
+      const canvas = document.getElementById("prediction-chart");
+      if (!canvas) {
+        console.error("❌ Prediction chart canvas element not found!");
+        return false;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        console.error("❌ Cannot get 2D context for prediction chart");
+        return false;
+      }
+
+      this.charts.prediction = {
+        canvas: canvas,
+        ctx: ctx,
+        data: this.generatePredictionData()
+      };
+
+      this.drawPredictionChart();
+      console.log("✅ Prediction chart initialized successfully");
+      return true;
     }
 
     initializeYearlyChart() {
@@ -1756,6 +1775,188 @@ if (window.PowerPlayApp) {
         ctx.fillStyle = "#f8fafc";
         ctx.fillText("Actual", paddingLeft + legendSpacing + 30, legendY + 2);
       }, 100);
+    }
+
+    generatePredictionData() {
+      const days = ['Today', 'Tomorrow'];
+      const nextFiveDays = [];
+      const today = new Date();
+      
+      // Add next 5 days
+      for (let i = 2; i < 7; i++) {
+        const nextDay = new Date(today);
+        nextDay.setDate(today.getDate() + i);
+        const dayName = nextDay.toLocaleDateString('en-US', { weekday: 'short' });
+        nextFiveDays.push(dayName);
+      }
+      
+      const labels = [...days, ...nextFiveDays];
+      
+      // Generate random prediction data (5-15 kWh range)
+      const baseUsage = 8; // Base daily usage
+      const variationRange = 6; // ±3 kWh variation
+      
+      const data = labels.map(() => {
+        const randomVariation = (Math.random() - 0.5) * variationRange;
+        return Math.max(2, baseUsage + randomVariation); // Minimum 2 kWh
+      });
+      
+      return {
+        labels: labels,
+        data: data,
+        totalPredicted: data.reduce((sum, value) => sum + value, 0).toFixed(1)
+      };
+    }
+
+    drawPredictionChart() {
+      const chart = this.charts.prediction;
+      if (!chart || !chart.canvas || !chart.ctx) {
+        console.error("❌ Prediction chart not initialized");
+        return;
+      }
+
+      const canvas = chart.canvas;
+      const ctx = chart.ctx;
+      const data = chart.data;
+
+      // Get DPI scaling factor for crisp rendering (same as drawRealTimeChart)
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      
+      // Set actual size in memory (scaled to account for extra pixel density)
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      
+      // Scale the canvas back down using CSS
+      canvas.style.width = rect.width + "px";
+      canvas.style.height = rect.height + "px";
+
+      // Scale the drawing context so everything drawn will be scaled automatically
+      ctx.scale(dpr, dpr);
+
+      const canvasWidth = rect.width;
+      const canvasHeight = rect.height;
+      const paddingLeft = 60;
+      const paddingRight = 40;
+      const paddingTop = 50;
+      const paddingBottom = 80;
+
+      const width = canvasWidth - paddingLeft - paddingRight;
+      const height = canvasHeight - paddingTop - paddingBottom;
+
+      const maxValue = Math.max(...data.data);
+      const minValue = Math.min(...data.data);
+      const range = maxValue - minValue || 1;
+
+      // Clear canvas with dark background
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      ctx.textBaseline = "middle";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      // Draw axes
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(paddingLeft, paddingTop);
+      ctx.lineTo(paddingLeft, canvasHeight - paddingBottom);
+      ctx.lineTo(canvasWidth - paddingRight, canvasHeight - paddingBottom);
+      ctx.stroke();
+
+      // Draw horizontal grid lines
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = paddingTop + (height / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, y);
+        ctx.lineTo(canvasWidth - paddingRight, y);
+        ctx.stroke();
+      }
+
+      // Draw prediction line with gradient
+      const gradient = ctx.createLinearGradient(0, paddingTop, 0, canvasHeight - paddingBottom);
+      gradient.addColorStop(0, "#10b981");
+      gradient.addColorStop(1, "#059669");
+      
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+
+      for (let i = 0; i < data.data.length; i++) {
+        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
+        const y = canvasHeight - paddingBottom - ((data.data[i] - minValue) / range) * height;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      // Draw data points
+      ctx.fillStyle = "#10b981";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < data.data.length; i++) {
+        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
+        const y = canvasHeight - paddingBottom - ((data.data[i] - minValue) / range) * height;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw value labels above points
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`${data.data[i].toFixed(1)}`, x, y - 10);
+      }
+
+      // Draw Y-axis labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i <= 4; i++) {
+        const value = minValue + (range / 4) * (4 - i);
+        const y = paddingTop + (height / 4) * i;
+        ctx.fillText(value.toFixed(1), paddingLeft - 15, y);
+      }
+
+      // Draw X-axis labels
+      ctx.textAlign = "center";
+      ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textBaseline = "top";
+      for (let i = 0; i < data.labels.length; i++) {
+        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
+        ctx.fillText(data.labels[i], x, canvasHeight - paddingBottom + 15);
+      }
+
+      // Draw Y-axis label
+      ctx.save();
+      ctx.translate(20, canvasHeight / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("Energy (kWh)", 0, 0);
+      ctx.restore();
+
+      // Draw total prediction summary
+      ctx.fillStyle = "#10b981";
+      ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      ctx.fillText(`Total: ${data.totalPredicted} kWh`, canvasWidth - paddingRight, paddingTop + 10);
     }
 
     generateCostBreakdownData() {
