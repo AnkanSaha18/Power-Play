@@ -1836,25 +1836,41 @@ if (window.PowerPlayApp) {
 
       const canvasWidth = rect.width;
       const canvasHeight = rect.height;
-      const paddingLeft = 60;
-      const paddingRight = 40;
-      const paddingTop = 50;
-      const paddingBottom = 80;
+      const paddingLeft = 80;  // More space for day labels
+      const paddingRight = 60; // Space for value labels
+      const paddingTop = 60;   // Space for total section
+      const paddingBottom = 45; // Reduced space for X-axis label
 
       const width = canvasWidth - paddingLeft - paddingRight;
       const height = canvasHeight - paddingTop - paddingBottom;
 
       const maxValue = Math.max(...data.data);
-      const minValue = Math.min(...data.data);
-      const range = maxValue - minValue || 1;
+      const minValue = 0; // Start from 0 for better bar chart visualization
+      const range = maxValue || 1;
 
       // Clear canvas with dark background
       ctx.fillStyle = "#334155";
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-      ctx.textBaseline = "middle";
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
+
+      // Calculate bar dimensions with proper spacing
+      const totalBars = data.labels.length;
+      const barSpacing = height / totalBars;
+      const barMargin = barSpacing * 0.7; // 40% margin between bars for much better spacing
+      const barHeight = barSpacing - barMargin; // Bar height minus margin
+
+      // Draw vertical grid lines for kWh values
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const x = paddingLeft + (i / 5) * width;
+        ctx.beginPath();
+        ctx.moveTo(x, paddingTop);
+        ctx.lineTo(x, canvasHeight - paddingBottom);
+        ctx.stroke();
+      }
 
       // Draw axes
       ctx.strokeStyle = "#64748b";
@@ -1865,98 +1881,81 @@ if (window.PowerPlayApp) {
       ctx.lineTo(canvasWidth - paddingRight, canvasHeight - paddingBottom);
       ctx.stroke();
 
-      // Draw horizontal grid lines
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1;
-      for (let i = 1; i < 5; i++) {
-        const y = paddingTop + (height / 4) * i;
-        ctx.beginPath();
-        ctx.moveTo(paddingLeft, y);
-        ctx.lineTo(canvasWidth - paddingRight, y);
-        ctx.stroke();
-      }
-
-      // Draw prediction line with gradient
-      const gradient = ctx.createLinearGradient(0, paddingTop, 0, canvasHeight - paddingBottom);
+      // Create gradient for bars
+      const gradient = ctx.createLinearGradient(paddingLeft, 0, canvasWidth - paddingRight, 0);
       gradient.addColorStop(0, "#10b981");
       gradient.addColorStop(1, "#059669");
-      
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
 
+      // Draw horizontal bars with proper spacing
       for (let i = 0; i < data.data.length; i++) {
-        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
-        const y = canvasHeight - paddingBottom - ((data.data[i] - minValue) / range) * height;
+        const barWidth = (data.data[i] / maxValue) * width;
+        const y = paddingTop + i * barSpacing + barMargin / 2; // Add margin offset
+        
+        // Draw bar with gradient
+        ctx.fillStyle = gradient;
+        ctx.fillRect(paddingLeft + 2, y, barWidth - 2, barHeight);
 
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
+        // Add subtle border
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(paddingLeft + 2, y, barWidth - 2, barHeight);
 
-      // Draw data points
-      ctx.fillStyle = "#10b981";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < data.data.length; i++) {
-        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
-        const y = canvasHeight - paddingBottom - ((data.data[i] - minValue) / range) * height;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.stroke();
-
-        // Draw value labels above points
+        // Draw value labels at the end of bars
         ctx.fillStyle = "#f8fafc";
-        ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(`${data.data[i].toFixed(1)}`, x, y - 10);
+        ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${data.data[i].toFixed(1)} kWh`, paddingLeft + barWidth + 8, y + barHeight / 2);
       }
 
-      // Draw Y-axis labels
+      // Draw day labels on Y-axis with proper alignment
       ctx.fillStyle = "#cbd5e1";
       ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
 
-      for (let i = 0; i <= 4; i++) {
-        const value = minValue + (range / 4) * (4 - i);
-        const y = paddingTop + (height / 4) * i;
-        ctx.fillText(value.toFixed(1), paddingLeft - 15, y);
-      }
-
-      // Draw X-axis labels
-      ctx.textAlign = "center";
-      ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-      ctx.textBaseline = "top";
       for (let i = 0; i < data.labels.length; i++) {
-        const x = paddingLeft + (i / Math.max(data.labels.length - 1, 1)) * width;
-        ctx.fillText(data.labels[i], x, canvasHeight - paddingBottom + 15);
+        const y = paddingTop + i * barSpacing + barMargin / 2 + barHeight / 2;
+        ctx.fillText(data.labels[i], paddingLeft - 10, y);
       }
 
-      // Draw Y-axis label
-      ctx.save();
-      ctx.translate(20, canvasHeight / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      // Draw X-axis labels (kWh values)
       ctx.textAlign = "center";
-      ctx.fillText("Energy (kWh)", 0, 0);
-      ctx.restore();
-
-      // Draw total prediction summary
-      ctx.fillStyle = "#10b981";
-      ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-      ctx.textAlign = "right";
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
       ctx.textBaseline = "top";
-      ctx.fillText(`Total: ${data.totalPredicted} kWh`, canvasWidth - paddingRight, paddingTop + 10);
+      
+      for (let i = 0; i <= 5; i++) {
+        const value = (maxValue / 5) * i;
+        const x = paddingLeft + (i / 5) * width;
+        ctx.fillText(value.toFixed(1), x, canvasHeight - paddingBottom + 10);
+      }
+
+      // Draw X-axis label with proper spacing
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText("Energy Consumption (kWh)", canvasWidth / 2, canvasHeight - paddingBottom + 25);
+
+      // Draw total prediction summary in dedicated section
+      const totalSectionHeight = 40;
+      const totalY = 20;
+      
+      // Draw total section background
+      ctx.fillStyle = "rgba(16, 185, 129, 0.1)";
+      ctx.fillRect(paddingLeft, totalY - 5, width, totalSectionHeight);
+      
+      // Draw total text
+      ctx.fillStyle = "#10b981";
+      ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`Total: ${data.totalPredicted} kWh`, paddingLeft + width / 2, totalY + totalSectionHeight / 2);
+      
+      // Add subtitle
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.fillText("", paddingLeft + width / 2, totalY + totalSectionHeight / 2 + 15);
     }
 
     generateCostBreakdownData() {

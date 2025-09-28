@@ -463,6 +463,11 @@ body {
     position: relative;
 }
 
+/* Specific height for prediction chart */
+.chart-content:has(#prediction-chart) {
+    height: 700px;
+}
+
 #consumption-chart,
 #yearly-chart,
 #cost-breakdown-chart,
